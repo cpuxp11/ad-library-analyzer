@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSNB 2.0 포지셔닝 분석 | 다이어트 보조제</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0F172A;--card:#1E293B;--card2:#283548;--text:#E2E8F0;--text2:#94A3B8;
+--S:#10B981;--G:#3B82F6;--N:#F59E0B;--B:#8B5CF6;
+--ok:#10B981;--warn:#F59E0B;--fail:#EF4444;
+}
+body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:0 0 4rem}
+.container{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+/* HEADER */
+.report-meta{text-align:center;padding:2.5rem 1rem 1.5rem;border-bottom:1px solid #334155}
+.report-meta h1{font-size:1.75rem;font-weight:800;margin-bottom:.4rem}
+.report-meta p{font-size:.85rem;color:var(--text2)}
+
+/* SECTION */
+.section{margin-top:2.5rem}
+.section-title{font-size:1.3rem;font-weight:700;margin-bottom:1.2rem;padding-left:.6rem;border-left:4px solid var(--S)}
+.section-title.g{border-color:var(--G)}
+.section-title.n{border-color:var(--N)}
+.section-title.b{border-color:var(--B)}
+
+/* FCB GRID */
+.fcb-wrap{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start}
+.fcb-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:2px;width:320px;flex-shrink:0;background:#334155;border-radius:12px;overflow:hidden}
+.fcb-cell{padding:1rem .8rem;background:var(--card);text-align:center;font-size:.78rem;color:var(--text2)}
+.fcb-cell strong{display:block;font-size:.9rem;color:var(--text);margin-bottom:.25rem}
+.fcb-cell.active{background:#10B98120;border:2px solid var(--S);position:relative}
+.fcb-cell.active::after{content:"HERE";position:absolute;top:6px;right:8px;font-size:.6rem;font-weight:700;color:var(--S);background:#10B98130;padding:1px 6px;border-radius:4px}
+.fcb-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--text2);padding:0 .25rem;margin-top:4px}
+.fcb-col-labels{display:flex;justify-content:space-around;font-size:.7rem;color:var(--text2);margin-bottom:4px}
+
+/* INFO CARDS */
+.info-cards{flex:1;min-width:260px;display:flex;flex-direction:column;gap:.8rem}
+.info-card{background:var(--card);border-radius:10px;padding:.9rem 1.1rem}
+.info-card h4{font-size:.82rem;color:var(--text2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.5px}
+.info-card p{font-size:.88rem}
+.info-card .highlight{color:var(--S);font-weight:600}
+.tag{display:inline-block;font-size:.72rem;padding:2px 7px;border-radius:4px;margin:2px;font-weight:500}
+.tag-s{background:#10B98120;color:var(--S)}
+.tag-g{background:#3B82F620;color:var(--G)}
+.tag-n{background:#F59E0B20;color:var(--N)}
+.tag-b{background:#8B5CF620;color:var(--B)}
+
+/* RADAR */
+.radar-wrap{background:var(--card);border-radius:10px;padding:1.2rem;margin-top:1.2rem}
+.radar-title{font-size:.92rem;font-weight:600;margin-bottom:.8rem}
+.radar-bars{display:flex;flex-direction:column;gap:.5rem}
+.radar-row{display:flex;align-items:center;gap:.5rem}
+.radar-label{width:110px;font-size:.78rem;color:var(--text2);text-align:right}
+.radar-track{flex:1;height:20px;background:#334155;border-radius:4px;overflow:hidden}
+.radar-fill{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:.68rem;font-weight:600;color:#fff}
+.radar-val{width:28px;text-align:center;font-size:.78rem;font-weight:600}
+
+/* ORTHODOX STRATEGY */
+.ortho-bars{display:flex;flex-direction:column;gap:.7rem;margin-top:1rem}
+.ortho-row{display:flex;align-items:center;gap:.7rem}
+.ortho-letter{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;color:#fff;flex-shrink:0}
+.ortho-label{width:70px;font-size:.82rem}
+.ortho-track{flex:1;height:26px;background:#334155;border-radius:6px;overflow:hidden}
+.ortho-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:10px;font-size:.78rem;font-weight:600;color:#fff}
+.ortho-pct{width:40px;text-align:right;font-size:.82rem;font-weight:600}
+.ortho-reason{font-size:.78rem;color:var(--text2);margin-top:.2rem;padding-left:108px}
+
+/* THEORY BOX */
+.theory-box{background:var(--card);border-radius:10px;padding:1rem 1.2rem;margin-top:1.2rem;border-left:3px solid var(--G)}
+.theory-box h4{font-size:.88rem;font-weight:600;margin-bottom:.5rem}
+.theory-box li{font-size:.8rem;color:var(--text2);margin-bottom:.3rem;list-style:none;padding-left:1rem;position:relative}
+.theory-box li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--G)}
+
+/* ELM */
+.elm-box{background:var(--card);border-radius:10px;padding:1rem 1.2rem;margin-top:1rem;display:flex;gap:1.2rem;flex-wrap:wrap}
+.elm-route{flex:1;min-width:200px}
+.elm-route h4{font-size:.88rem;font-weight:600;margin-bottom:.35rem}
+.elm-route p{font-size:.8rem;color:var(--text2)}
+.elm-active{border:1px solid var(--S);border-radius:8px;padding:.7rem}
+
+/* Hofstede */
+.hof-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.8rem}
+.hof-card{background:var(--card);border-radius:8px;padding:.7rem .9rem}
+.hof-card .hof-dim{font-size:.78rem;color:var(--text2)}
+.hof-card .hof-val{font-size:1.2rem;font-weight:700;margin:.15rem 0}
+.hof-card .hof-imp{font-size:.8rem}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:.8rem}
+.stat-card{background:var(--card);border-radius:10px;padding:1rem;text-align:center}
+.stat-card .stat-num{font-size:1.8rem;font-weight:800}
+.stat-card .stat-label{font-size:.8rem;color:var(--text2);margin-top:.2rem}
+
+/* ==================== AD CARDS ==================== */
+.ad-cards{display:flex;flex-direction:column;gap:1rem;margin-top:1rem}
+.ad-card{background:var(--card);border-radius:12px;overflow:hidden;border-left:4px solid var(--text2)}
+.ad-card.match{border-left-color:var(--ok)}
+.ad-card.partial{border-left-color:var(--warn)}
+.ad-card.mismatch{border-left-color:var(--fail)}
+
+.ad-card-inner{display:flex;gap:0}
+
+/* Image area */
+.ad-img-wrap{width:200px;min-width:200px;min-height:200px;position:relative;overflow:hidden;background:#334155;flex-shrink:0}
+.ad-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.ad-img-fallback{width:100%;height:100%;min-height:200px;display:flex;align-items:center;justify-content:center;background:#283548;color:var(--text2);font-size:.78rem;text-align:center}
+.play-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;pointer-events:none;backdrop-filter:blur(2px)}
+
+/* Content area */
+.ad-content{flex:1;padding:1rem 1.2rem;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+
+.ad-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.4rem}
+.ad-header-left{display:flex;flex-direction:column;gap:.15rem}
+.ad-header-right{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.ad-name{font-size:1rem;font-weight:700}
+.ad-domain{font-size:.72rem;color:var(--text2)}
+.ad-domain a{color:var(--text2);text-decoration:none}
+.ad-domain a:hover{color:var(--text);text-decoration:underline}
+.ad-badge{font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.badge-ok{background:#10B98120;color:var(--ok)}
+.badge-warn{background:#F59E0B20;color:var(--warn)}
+.badge-fail{background:#EF444420;color:var(--fail)}
+
+.ad-lib-link{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:var(--text2);text-decoration:none;background:#334155;padding:3px 8px;border-radius:6px;white-space:nowrap;transition:all .15s}
+.ad-lib-link:hover{background:#475569;color:var(--text)}
+.ad-lib-link svg{flex-shrink:0}
+
+details{margin:0}
+details summary{font-size:.78rem;color:var(--text2);cursor:pointer;padding:.3rem 0}
+details summary:hover{color:var(--text)}
+details .copy-text{font-size:.8rem;color:var(--text2);background:var(--card2);padding:.7rem;border-radius:6px;margin-top:.3rem;white-space:pre-wrap;max-height:180px;overflow-y:auto;line-height:1.5}
+
+.gsnb-bar-wrap{margin:.3rem 0}
+.gsnb-bar-label{font-size:.76rem;color:var(--text2);margin-bottom:.3rem}
+.gsnb-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#334155}
+.gsnb-seg{display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:600;color:#fff;min-width:0;transition:width .3s}
+.gsnb-dominant{font-size:.82rem;font-weight:600;margin-top:.2rem}
+
+.judgment{margin:.3rem 0;padding:.6rem .8rem;border-radius:8px;font-size:.84rem;line-height:1.5}
+.judgment.j-ok{background:#10B98112;border:1px solid #10B98140}
+.judgment.j-warn{background:#F59E0B12;border:1px solid #F59E0B40}
+.judgment.j-fail{background:#EF444412;border:1px solid #EF444440}
+.judgment strong{display:block;margin-bottom:.15rem}
+
+.evidence{margin:.2rem 0}
+.evidence-title{font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:.2rem}
+.evidence-item{font-size:.78rem;padding:.15rem 0;display:flex;gap:.4rem;align-items:flex-start}
+.evidence-item .ev-tag{font-size:.68rem;font-weight:600;padding:1px 5px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.evidence-item .ev-quote{color:var(--text2);line-height:1.4}
+
+.improve{background:var(--card2);border-radius:8px;padding:.5rem .8rem;font-size:.8rem;color:var(--text2);line-height:1.5}
+.improve strong{color:var(--text);font-size:.82rem}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+.fcb-wrap{flex-direction:column}
+.fcb-grid{width:100%}
+.ortho-reason{padding-left:0}
+.hof-grid{grid-template-columns:1fr}
+.ad-card-inner{flex-direction:column}
+.ad-img-wrap{width:100%;min-width:unset;min-height:160px;max-height:220px}
+.ad-content{padding:.8rem 1rem}
+.stats-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+.ad-header{flex-direction:column}
+.ad-header-right{flex-wrap:wrap}
+.stats-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="report-meta">
+<h1>GSNB 2.0 포지셔닝 분석</h1>
+<p>다이어트 보조제 | 분석일: 2026-03-16 | 25개 광고 분석 | 포지션 기반 전략 적합도 평가</p>
+</div>
+
+<div class="container">
+
+<!-- ======================== PART 1 ======================== -->
+<div class="section">
+<h2 class="section-title">Part 1. 상품 포지셔닝 맵</h2>
+
+<div class="fcb-wrap">
+<div>
+<div class="fcb-col-labels"><span>Think (이성)</span><span>Feel (감성)</span></div>
+<div class="fcb-grid">
+<div class="fcb-cell active">
+<strong>High-Think</strong>
+건강 기능식품, 보험, 자동차<br>정보 탐색 + 논리적 평가
+</div>
+<div class="fcb-cell">
+<strong>High-Feel</strong>
+명품, 화장품, 패션<br>자아표현 + 감성 의사결정
+</div>
+<div class="fcb-cell">
+<strong>Low-Think</strong>
+생필품, 식료품<br>습관적 구매, 가격 비교
+</div>
+<div class="fcb-cell">
+<strong>Low-Feel</strong>
+과자, 음료, 간식<br>충동적 구매, 기분 전환
+</div>
+</div>
+<div class="fcb-labels"><span>High Involvement</span><span>Low Involvement</span></div>
+</div>
+
+<div class="info-cards">
+<div class="info-card">
+<h4>재화 유형 (Nelson-Darby-Karni)</h4>
+<p><span class="highlight">신뢰재 (Credence Good)</span></p>
+<p style="font-size:.8rem;color:var(--text2);margin-top:.25rem">구매 전에도, 구매 후에도 효과를 직접 검증하기 어려움. 소비자는 외부 신뢰 신호(후기, 인증, 전문가 추천)에 의존.</p>
+</div>
+<div class="info-card">
+<h4>FCB Grid 위치</h4>
+<p><span class="highlight">Think x High Involvement</span></p>
+<p style="font-size:.8rem;color:var(--text2);margin-top:.25rem">건강/체중에 직접 영향 &rarr; 고관여. 성분/효능 근거가 필요한 이성적 의사결정 영역.</p>
+</div>
+</div>
+</div>
+
+<!-- CIP 5-Facet -->
+<div class="radar-wrap">
+<div class="radar-title">CIP 5-Facet 관여도 프로파일 (Kapferer &amp; Laurent)</div>
+<div class="radar-bars">
+<div class="radar-row">
+<span class="radar-label">Importance (중요도)</span>
+<div class="radar-track"><div class="radar-fill" style="width:100%;background:var(--S)">5/5</div></div>
+<span class="radar-val">5</span>
+</div>
+<div class="radar-row">
+<span class="radar-label">Pleasure (쾌락)</span>
+<div class="radar-track"><div class="radar-fill" style="width:40%;background:var(--B)">2/5</div></div>
+<span class="radar-val">2</span>
+</div>
+<div class="radar-row">
+<span class="radar-label">Sign Value (상징)</span>
+<div class="radar-track"><div class="radar-fill" style="width:60%;background:var(--B)">3/5</div></div>
+<span class="radar-val">3</span>
+</div>
+<div class="radar-row">
+<span class="radar-label">Risk Importance</span>
+<div class="radar-track"><div class="radar-fill" style="width:100%;background:var(--fail)">5/5</div></div>
+<span class="radar-val">5</span>
+</div>
+<div class="radar-row">
+<span class="radar-label">Risk Probability</span>
+<div class="radar-track"><div class="radar-fill" style="width:80%;background:var(--fail)">4/5</div></div>
+<span class="radar-val">4</span>
+</div>
+</div>
+<p style="font-size:.8rem;color:var(--text2);margin-top:.6rem;text-align:center">합산 19점 = <strong style="color:var(--S)">HIGH Involvement</strong> &mdash; 건강 직결 + 부작용 우려 + 개인 체질 차이</p>
+</div>
+
+<!-- ELM -->
+<div class="elm-box">
+<div class="elm-route elm-active">
+<h4 style="color:var(--S)">중심경로 (Central Route) &mdash; 우세</h4>
+<p>고관여 상품이므로 소비자는 성분, 임상 근거, 전문가 소견 등 논리적 정보를 처리. 설득력 있는 주장(argument quality)이 핵심.</p>
+</div>
+<div class="elm-route">
+<h4 style="color:var(--N)">주변경로 (Peripheral Route) &mdash; 보조</h4>
+<p>단, 한국 시장에서 FOMO("다들 빠진다"), 인플루언서 보증, 한정 할인 등 주변 단서로 경로 전환 가능. 이 경우 S 신호가 브릿지 역할.</p>
+</div>
+</div>
+
+<!-- Hofstede -->
+<h3 style="font-size:.95rem;font-weight:600;margin-top:1.2rem;margin-bottom:.4rem">Hofstede 한국 문화 보정</h3>
+<div class="hof-grid">
+<div class="hof-card">
+<div class="hof-dim">IDV (개인주의)</div>
+<div class="hof-val" style="color:var(--S)">18</div>
+<div class="hof-imp">"다들 빠진다" 식 집단동조 소구 유효 &rarr; <span class="tag tag-s">S 강화</span></div>
+</div>
+<div class="hof-card">
+<div class="hof-dim">UAI (불확실성 회피)</div>
+<div class="hof-val" style="color:var(--S)">85</div>
+<div class="hof-imp">불확실성 회피 높음 &rarr; 인증/검증 필수 &rarr; <span class="tag tag-s">S 강화</span></div>
+</div>
+<div class="hof-card">
+<div class="hof-dim">LTO (장기지향)</div>
+<div class="hof-val" style="color:var(--G)">100</div>
+<div class="hof-imp">"꾸준히" 장기 효과 &rarr; <span class="tag tag-g">G 보조</span></div>
+</div>
+<div class="hof-card">
+<div class="hof-dim">PDI (권력거리)</div>
+<div class="hof-val" style="color:var(--S)">60</div>
+<div class="hof-imp">전문가/의사 추천 효과 큼 &rarr; <span class="tag tag-s">S 강화</span></div>
+</div>
+</div>
+</div>
+
+<!-- ======================== PART 2 ======================== -->
+<div class="section">
+<h2 class="section-title g">Part 2. 정석 GSNB 전략</h2>
+<p style="font-size:.88rem;color:var(--text2);margin-bottom:.8rem">포지션 진단(신뢰재 + 고관여 + 한국 UAI=85)으로부터 도출된 <strong style="color:var(--text)">다이어트 보조제가 가야 할 전략</strong></p>
+
+<div class="ortho-bars">
+<div class="ortho-row">
+<div class="ortho-letter" style="background:var(--S)">S</div>
+<div class="ortho-label">신뢰</div>
+<div class="ortho-track"><div class="ortho-fill" style="width:40%;background:var(--S)">40%</div></div>
+<div class="ortho-pct" style="color:var(--S)">40%</div>
+</div>
+<p class="ortho-reason">신뢰재 &rarr; 효과 검증 불가 &rarr; 후기/인증/전문가 보증이 최우선</p>
+
+<div class="ortho-row">
+<div class="ortho-letter" style="background:var(--G)">G</div>
+<div class="ortho-label">기능</div>
+<div class="ortho-track"><div class="ortho-fill" style="width:25%;background:var(--G)">25%</div></div>
+<div class="ortho-pct" style="color:var(--G)">25%</div>
+</div>
+<p class="ortho-reason">고관여 &rarr; 성분/효능 근거 필요하지만, 신뢰 없는 기능 나열은 역효과</p>
+
+<div class="ortho-row">
+<div class="ortho-letter" style="background:var(--B)">B</div>
+<div class="ortho-label">상징</div>
+<div class="ortho-track"><div class="ortho-fill" style="width:20%;background:var(--B)">20%</div></div>
+<div class="ortho-pct" style="color:var(--B)">20%</div>
+</div>
+<p class="ortho-reason">바디프로필/자기관리 이미지 소구 &mdash; 동기 부여 역할</p>
+
+<div class="ortho-row">
+<div class="ortho-letter" style="background:var(--N)">N</div>
+<div class="ortho-label">비용</div>
+<div class="ortho-track"><div class="ortho-fill" style="width:15%;background:var(--N)">15%</div></div>
+<div class="ortho-pct" style="color:var(--N)">15%</div>
+</div>
+<p class="ortho-reason">가격 할인은 오히려 신뢰 훼손 위험 (credence good paradox)</p>
+</div>
+
+<div class="theory-box">
+<h4>학술 이론 근거</h4>
+<ul>
+<li><strong>S 40%</strong> &mdash; Darby &amp; Karni(1973): 신뢰재는 제3자 보증이 품질 판단의 유일한 단서</li>
+<li><strong>G 25%</strong> &mdash; Petty &amp; Cacioppo(1986) ELM: 고관여 시 argument quality가 설득의 핵심</li>
+<li><strong>B 20%</strong> &mdash; Belk(1988) Extended Self: 체형 관리 제품은 자아 확장 도구로 기능</li>
+<li><strong>N 15%</strong> &mdash; Rao &amp; Monroe(1989): 신뢰재에서 저가격은 저품질 신호로 역작용 가능</li>
+</ul>
+</div>
+
+<!-- Summary Stats -->
+<div style="margin-top:1.5rem">
+<h3 style="font-size:.95rem;font-weight:600;margin-bottom:.4rem">분석 요약</h3>
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-num" style="color:var(--ok)">10</div>
+<div class="stat-label">전략 부합</div>
+</div>
+<div class="stat-card">
+<div class="stat-num" style="color:var(--warn)">3</div>
+<div class="stat-label">부분 이탈</div>
+</div>
+<div class="stat-card">
+<div class="stat-num" style="color:var(--fail)">12</div>
+<div class="stat-label">전략 미스매치</div>
+</div>
+<div class="stat-card">
+<div class="stat-num" style="color:var(--S)">9</div>
+<div class="stat-label">S-Dominant 광고</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ======================== PART 3 ======================== -->
+<div class="section">
+<h2 class="section-title n">Part 3. 광고별 전략 적합도 평가 (25개)</h2>
+<p style="font-size:.88rem;color:var(--text2);margin-bottom:.4rem">정석: <span class="tag tag-s">S 40%</span> <span class="tag tag-g">G 25%</span> <span class="tag tag-b">B 20%</span> <span class="tag tag-n">N 15%</span> &mdash; S가 dominant일 때 정석 부합</p>
+
+<div class="ad-cards">
+
+<div class="ad-card partial">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/612654065_2822604718077090_7847672101344234641_n.jpg?_nc_cat=103&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=u9yBSUZhBpkQ7kNvwGwtUM_&amp;_nc_oc=AdlQkyqtLd-mDgH7BeIX7h3Pec2VCkwKHx3BPWnQDMd8uj6ra7MXMg6F3r4cX_RNPhA&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=vvXceELbV3Cj_NHnq1f1PA&amp;_nc_ss=8&amp;oh=00_Afy4saEMh27Uu5kNIAp7RTC-j-Fort2mbkdQhYWYG4U_sQ&amp;oe=69BCC4B3" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">링글스ㅣRingles</span>
+<div class="ad-domain"><a href="https://ringles.kr/product/detail.html?product_no=65&amp;cafe_mkt=ue_15" target="_blank" rel="noopener">ringles.kr</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-warn">&#9888;&#65039; 부분 이탈</span>
+<a href="https://www.facebook.com/ads/library/?id=1217898930405232" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">🖤Green Cleanse Black Friday🖤
+
+📆 11/02 (Sun) 22:00 - 11/05 (Wed) 23:59
+
+다이어트 &amp; 유지어트 등등...
+체중 관리를 극단적으로 하며
+몸에 좋지 않은 보조제를 먹는 건
+오히려 건강을 악화시킬 수 있어요
+
+그래서 전 평소에 꾸준한 디톡스를 통해
+몸의 순환과 노폐물 배출을 도우며
+지속가능한 몸매 관리를 하고 있습니다!
+
+일주일 동안 3kg 감량도
+그린이 덕분에 몸에 무리 없이 
+성공할 수 있었어요👼
+
+수많은 후기로 제품력 인증된 그린이!
+이번에 블프로 최저가 + 역대급 혜택으로 돌아오니
+많은 관심 부탁드려요🎉</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:20%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:27%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:46%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:7%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--N)">N(비용)</strong></div>
+</div>
+<div class="judgment j-warn">
+<strong>&#9888;&#65039; 부분 이탈</strong>
+N(비용) 46% 중심이나, S 신호(27%)도 존재. S를 주력으로 격상 필요.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">일주일 동안 3kg 감량도</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">그래서 전 평소에 꾸준한 디톡스를 통해</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">몸의 순환과 노폐물 배출을 도우며</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">수많은 후기로 제품력 인증된 그린이!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">이번에 블프로 최저가 + 역대급 혜택으로 돌아오니</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">🖤Green Cleanse Black Friday🖤</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">지속가능한 몸매 관리를 하고 있습니다!</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+S 신호를 헤드라인으로 격상하고, N(비용) 요소는 하단 보조로 배치. 구체적 판매량/후기 수 추가 권장.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/616818353_3819053851736312_7005357400232903167_n.jpg?_nc_cat=100&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=FyCEf0L3FSYQ7kNvwETNqJf&amp;_nc_oc=AdkL5pL24MvD73whs1ZG9zRTKcRVaye7GxJVquLmFTqxwuMBZ8n6X0TTZzCrnjm84wE&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=5wXemzV1-_QQTTBjxFLjNw&amp;_nc_ss=8&amp;oh=00_AfxxtA3VPDhZXnRyz8D9whA52imYEZxidI7TxaXuLLMAKA&amp;oe=69BCADE8" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">Pronutrition.official</span>
+<div class="ad-domain"><a href="https://pronutrition.co.kr/product/detail.html?product_no=38&amp;cafe_mkt=ue_dp_nt_v4444&amp;utm_source=meta&amp;utm_medium=paid_social&amp;utm_campaign=dp_conv_non&amp;utm_content=v4444_Mfr_Afr" target="_blank" rel="noopener">pronutrition.co.kr</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=878201631762083" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">🔥 (운동, 식단❌) 프미나 이채영님이 먹는 컴백 전 필수템🔥
+💙듀얼플랜 다이어트 유산균💙 솔직 리뷰
+
+일단 결론부터 말하자면 저는 완전 호!!!👍🏻
+이게 일반 유산균이 아니라 가스와 내장 지방을 동시에 줄여주는
+특허 배합 다이어트 유산균인데
+피겨 국대 분들도 체중 관리용으로 먹을만큼
+체지방, 내장지방, 체중 감소 효과 식약처 인증까지 받았어요.
+한 달 꾸준히 먹었는데,
+가스도 잘 안차고 특히 안 빠지던 아랫배까지 빠지더라구요!💩
+요거트 맛이라 맛있는데 효과까지 좋아서 진짜 제 최애유산균 등극!✨
+
+✔️2026년 새해 기념 반값 이벤트 진행중!
+✔️신규 가입하면 쇼핑 지원 쿠폰팩 5만원 🛒
+@pronutrition_official 
+#다이어트유산균 #프로뉴트리션 #듀얼플랜 #다이어트필수템 #듀얼플랜유산균</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:10%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:60%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:30%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 60%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">💙듀얼플랜 다이어트 유산균💙 솔직 리뷰</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">체지방, 내장지방, 체중 감소 효과 식약처 인증까지 받았어요.</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">💙듀얼플랜 다이어트 유산균💙 솔직 리뷰</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">특허 배합 다이어트 유산균인데</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">✔️신규 가입하면 쇼핑 지원 쿠폰팩 5만원 🛒</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">✔️2026년 새해 기념 반값 이벤트 진행중!</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/573304578_1315021586514301_6591197394010788528_n.jpg?_nc_cat=109&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=TTP1NO8M710Q7kNvwHzu3VZ&amp;_nc_oc=AdmqO0Fq8VwUKoLGVq_H2DNc1-3pu5Efa8axIDl3QWKuz-wLGacV44dSdftfghcWw3A&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=mKSVS85je2r7RD1EHuNC7w&amp;_nc_ss=8&amp;oh=00_AfyumoKOO3Zcfbd79_KEmmXsYN2eQohGUS0SsGMhvBZr3Q&amp;oe=69BCAEF3" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">부산 원클리닉-전신 지방분해 40만원</span>
+<div class="ad-domain"><a href="https://pf.kakao.com/_Fxdixns/chat" target="_blank" rel="noopener">pf.kakao.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=1833566594034194" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">부산 지방분해는, 원클리닉
+
+📌 부산 최다 고객 후기
+📌 만족도 높은 체중 감량
+📌 부작용 걱정 NO
+
+상담비 없음, 체성분 분석 무료! 
+편하게 문의주세요.
+
+👉본 병원은 서면역에 위치해 있습니다.📌</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:40%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:40%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:20%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 40%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">상담비 없음, 체성분 분석 무료!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">부산 지방분해는, 원클리닉</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">📌 만족도 높은 체중 감량</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">📌 부산 최다 고객 후기</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">📌 만족도 높은 체중 감량</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">👉본 병원은 서면역에 위치해 있습니다.📌</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">상담비 없음, 체성분 분석 무료!</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/541105265_1339769200913548_6850942120626681202_n.jpg?_nc_cat=101&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=xU-bkUs2qsUQ7kNvwHJX2JJ&amp;_nc_oc=AdlLxNgpEz6WdUqcMNEfoIbOA5PflqooRrGX94GUtFOKSlVJTLPZCLCyNeU0OtXDul0&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=y8zh1I2M1kC5PaN9NXfXLA&amp;_nc_ss=8&amp;oh=00_Afxmqtrklv5RaJrGDF0XqLZcTNITOOqSC98fJGdp8HD1rQ&amp;oe=69BC9454" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">다이어트꿀tip</span>
+<div class="ad-domain"><a href="http://pf.kakao.com/_dxnxlXG" target="_blank" rel="noopener">pf.kakao.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=757194733758467" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">수원 다이어트 1위
+서울대 출신 비만 전담의가
+직접 연구 개발한 지방분해주사
+
+돈 들여서 시술 받았는데
+안 빠지면 책임질거냐고요?
+
+네 물론입니다.
+안 빠지면 빠질 때까지 책임지고 빼드립니다.
+
+[100% 책임감량제]
+- 용량/횟수 제한 없는 지방분해주사
+- 부위 상관없이 3개월 책임제
+- 최소 7kg 감량 보장(70kg 기준)
+
+모든 고객은 100% 책임감량제 무료 등록</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:24%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:64%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:12%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 64%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">[100% 책임감량제]</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">직접 연구 개발한 지방분해주사</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">수원 다이어트 1위</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">서울대 출신 비만 전담의가</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">- 최소 7kg 감량 보장(70kg 기준)</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">모든 고객은 100% 책임감량제 무료 등록</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/625089991_1572915750581945_1900132778501220923_n.jpg?_nc_cat=109&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=5cspzRKCp80Q7kNvwHJq9vm&amp;_nc_oc=Adk5cDs6XeG_G5zWMuzeeZRlMNAiJ_-mGbZq0ltzjMfd5hcyZ6UO7VfPfFvcUEipujw&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=k2493X9IG_mh1n-OdyJ2BA&amp;_nc_ss=8&amp;oh=00_AfzoAyqatccmVGUVK6N_1_uA8WUCp2aaL2qKn-U6E0v4OQ&amp;oe=69BCB6EE" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">For is</span>
+<div class="ad-domain"><a href="https://bit.ly/46o44SC" target="_blank" rel="noopener">bit.ly</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=888668393757810" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">#협찬 #소아비만관리 #체중관리유산균 #성장기다이어트 #아이그램
+국내 유일! 특허 항비만 유산균으로 설계된
+성장기 아이 체중관리 솔루션, 아이그램 👍
+ 
+✅ 장 속 지방 생성균을 제거하는 특허 항비만 유산균 함유
+✅ 급성장기 체중 관리와 키 성장 밸런스까지 고려한 설계
+✅ 운동·식단 없이 하루 한 포로 간편 관리
+✅ 아이들이 먼저 찾는 달콤한 딸기맛 🍓
+ 
+요즘 엄마들 사이에서 난리난 ‘아이그램’ 들어보셨나요?
+단순한 다이어트 제품이 아니라,
+
+성장기 아이 체중 관리와 장 건강을 동시에 잡아주는
+특허 유산균 제품이에요 💪✨
+ 
+사실 급성장기에 무리한 다이어트 하면
+키 성장에도 무리가 간다는 거 알고 계셨나요? 😢
+ 
+그래서 저는 굶기거나 힘들게 운동시키는 대신,
+아이그램을 선택했어요!
+ 
+아이그램은
+지방 생성균을 줄여주는 특허 유산균이 들어 있어서
+체중 관리가 훨씬 수월하더라구요 🙌
+ 
+무엇보다 딸기맛이라 아이가 간식처럼 잘 먹어요 🍓
+ 
+운동, 식단 스트레스 없이
+하루 한 포로 관리할 수 있으니 엄마도 아이도 너무 편해요 😊
+ 
+성장기 우리 아이,
+건강하게 관리하고 싶다면 아이그램은 필수에요!! 💡</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:33%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:67%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 67%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">#협찬 #소아비만관리 #체중관리유산균 #성장기다이어트 #아이그램</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">국내 유일! 특허 항비만 유산균으로 설계된</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/508062644_2224852814599799_279040330116638449_n.jpg?_nc_cat=105&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=DLxs30XZdhIQ7kNvwHZ7tnQ&amp;_nc_oc=Adn9S5hpjhzPeyC4RUqsZ04HvQAdm392GGaWbD0E_T37_df1l7ucpT2PJfRpC_FYSOA&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=FPJa0uEWgVO-p6cVdnxxTQ&amp;_nc_ss=8&amp;oh=00_AfxJqqffHm9BgKJgeO5xT4-roFmWzFwoAFMQr9L-nOe47A&amp;oe=69BCB4FB" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">이데아뉴트리션</span>
+<div class="ad-domain"><a href="https://idea-nutrition.com/product/%EC%9D%B4%EB%8D%B0%EC%95%84%EB%89%B4%ED%8A%B8%EB%A6%AC%EC%85%98-%EC%95%84%EC%9D%B4%EC%A6%88-%ED%94%84%EB%A1%9C%ED%8B%B4-%EA%B7%B8%EB%9E%98%EB%86%80%EB%9D%BC-200g-%ED%94%84%EB%A1%9C%ED%8B%B4-%EC%8B%9C%EB%A6%AC%EC%96%BC/27/category/42/display/1/" target="_blank" rel="noopener">idea-nutrition.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=9787985547967235" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">다이어트 할때 닭가슴살 먹지 않습니다 
+
+&lt;상세 레시피&gt;
+저는 다이어트 중에
+닭가슴살 먹지 않습니다
+다이어트중에 먹어도
+살 빠지는 초코탕 시리얼
+(먹는 장면)
+(칼로리는 낮은데)
+(진짜 속세의 맛입니다)
+단백질 20g에
+당류도 0그람인데
+카카오
+치즈
+바나나
+딸기
+쿠앤크까지
+총 5가지맛에
+골라먹는 재미도 있고
+끝까지 바삭바삭해서
+식단할때도 너무 좋겠는데요? 
+
+#이데아뉴트리션#아이즈프로틴시리얼
+#아이즈프로틴그래놀라#프로틴시리얼#프로틴그래놀라
+#단백질쉐이크#단백질간식#단백질식단</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:100%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+G(기능) 100% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">(칼로리는 낮은데)</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">단백질 20g에</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">#이데아뉴트리션#아이즈프로틴시리얼</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/481282047_9673946889306084_9144015526110724697_n.jpg?_nc_cat=104&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=LSnCSkUvmeYQ7kNvwGMvikP&amp;_nc_oc=Adk7a_YZIHwv-xT2l2SP07_uWxFPKcMbwFK31lPFoKj9SUzS86ptQ119fA7Jpv6C4s0&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=D6BAv8YPudhh8NYWIpDHCA&amp;_nc_ss=8&amp;oh=00_AfylacUlCy2B-pz-1EEKPbv7cLLWcBxTXQsFPmEgp-EsSg&amp;oe=69BCC882" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">Cl필라테스 용인 동백점</span>
+<div class="ad-domain"><a href="https://naver.me/GhbgGXQz" target="_blank" rel="noopener">naver.me</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=652752880443330" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">💟동백동 1등 필라테스 씨엘필라테스 동백점💟
+💌‍100평 최대규모! 프리미엄 시설!
+#CL필라테스동백점 💝
+
+🏆🏆 필라테스 7인 이하 그룹 레슨 수업 🏆🏆
+
+2025 리뉴얼로 보다 더 업그레이드된 CL필라테스 동백점에서
+다이어트 / 자세교정 / 근력 향상 / 체력 증진 
+효과를 경험해보세요~!
+
+❕ 여성전용 프리미엄 기구필라테스 스튜디오
+❕ 요일 / 시간 자율 어플 예약시스템
+❕ 7:1그룹레슨, 개인레슨, 듀엣 레슨
+❕ 그룹레슨 캐딜락 / 리포머 / 바렐 / 체어 필라테스 기구 풀세트 이용가능
+❕ 체지방 분석기 ’인바디‘측정 (어플연동)
+❕ 합리적인 가격 &amp; 수준 높은 수업
+
+💖최대 할인율 이벤트 적용받아
+저렴하게 등록하고 건강한 몸으로 
+거듭나보아요!💖
+
+---------------------------------------
+
+👉 CL필라테스 동백점은
+항상 방역과 전체 소독은 물론
+안전하고 쾌적한 환경에서
+운동하실 수 있게 노력하겠습니다~~!!
+
+✔1일2회 센터전체 소독실시
+
+DM 및 전화 문의주세요~💗
+
+☎문의 :031-274-6378
+📍위치: 용인시 기흥구 동백중앙로273(하나은행 건물 6층)#cl필라테스동백점
+
+#동백필라테스 #용인필라테스 #기흥필라테스 #어정필라테스 #동백기구필라테스 #동백여성전용필라테스 #동백재활 #동백다이어트 #동백자세교정 #필라테스그램</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:0%;background:var(--G)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:75%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:25%;background:var(--B)">B</div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--N)">N(비용)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+N(비용) 75% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">💖최대 할인율 이벤트 적용받아</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">❕ 체지방 분석기 ’인바디‘측정 (어플연동)</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/607698318_859403963639903_9039359358983182331_n.jpg?_nc_cat=107&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=19zM2X-K1IoQ7kNvwEMiq_9&amp;_nc_oc=Admu8Ctj0jU6qRNYVziTHFbO9bmkuwAIXgVZcRDhyRNpSFC2qsOZ2T_gXJAJgDSMAsg&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=XwCITodSgx_WNCN04nvYjQ&amp;_nc_ss=8&amp;oh=00_AfyCy6z3dQ9hs0fbIhtTunHoaH2UANnJJARttWMQOBnaNw&amp;oe=69BC9334" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">다신샵&amp;다이어트신 - 다이어트 맛있게 관리하자</span>
+<div class="ad-domain"><a href="https://dshop.dietshin.com/daad.asp?JP=F1_10s&amp;g=14587&amp;utm_source=facebook&amp;utm_medium=sponserad&amp;utm_campaign=SNS_sponserad&amp;utm_content=brownrice_260105_3" target="_blank" rel="noopener">dshop.dietshin.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=774977865032553" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">단백질현미밥 💪
+&quot;나중에 사야지&quot; = 품절
+인기 옵션은 항상 먼저 빠집니다
+✔️ 다신샵 저당현미밥 1+1 (오늘만)
+✔️ 다이어터칼로리, 263kcal
+✔️ 자취생 +회사 도시락! 입소문템
+✔️ 3,400만개 판매! 오늘은 현미밥
+#현미밥 #식단 #다이어터 #다신샵 #오늘은현미밥 #회사도시락 #자취생 #냉동밥 #건강 #저당</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:38%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:38%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:24%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 38%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">✔️ 다이어터칼로리, 263kcal</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">✔️ 다신샵 저당현미밥 1+1 (오늘만)</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">단백질현미밥 💪</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">✔️ 3,400만개 판매! 오늘은 현미밥</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">&quot;나중에 사야지&quot; = 품절</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">인기 옵션은 항상 먼저 빠집니다</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">✔️ 다신샵 저당현미밥 1+1 (오늘만)</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card partial">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/574919504_601106236425966_5537101702047932063_n.jpg?_nc_cat=110&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=yG8DRsYZ-4AQ7kNvwGUGzUa&amp;_nc_oc=AdkjbuBcwv8qjpbKtVKtSRRlwH1NZC-bNAOewX3ylypnRpNZ6oR5ld3EyF8OCtI3w9k&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=YzFbaHiyk9vWKqWjdK_djQ&amp;_nc_ss=8&amp;oh=00_AfwBV3vB6mHbsV5HcUzDSdwwfIaSBNbcffQzyvBy-sQ7qg&amp;oe=69BC98D5" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">옥키</span>
+<div class="ad-domain"><a href="https://okii.co.kr/shop_view/?idx=4" target="_blank" rel="noopener">okii.co.kr</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-warn">&#9888;&#65039; 부분 이탈</span>
+<a href="https://www.facebook.com/ads/library/?id=2721232251561556" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">❤최대 15% SALE 중❤
+옥키 밤호박 한끼! 
+
+밤호박 중 가장 달콤하기로 
+소문난 [제주 미니 밤호박]을 
+갈아만든 식사대용 선식이에요! 😀
+
+밤호박의 풍부한 식이섬유가 
+이 한팩에 그대로 담겼기 때문에 
+한팩만 먹어도 포만감이 넘칩니다! 😍
+
+설탕없이 만들어서 
+칼로리와 당이 낮아서 
+
+다이어트 식단으로도 
+손색없는 한끼 식사예요!! 😎
+
+달콤하고 성분까지 좋은 
+매력적인 식단 밤호박 한끼를 
+
+저렴하게 사려면 지금이 기회이니
+품절되기 전에 서두르세요!</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:58%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:25%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:17%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-warn">
+<strong>&#9888;&#65039; 부분 이탈</strong>
+G(기능) 58% 중심이나, S 신호(25%)도 존재. S를 주력으로 격상 필요.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">칼로리와 당이 낮아서</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">밤호박의 풍부한 식이섬유가</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">한팩만 먹어도 포만감이 넘칩니다! 😍</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">품절되기 전에 서두르세요!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">소문난 [제주 미니 밤호박]을</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">❤최대 15% SALE 중❤</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+S 신호를 헤드라인으로 격상하고, G(기능) 요소는 하단 보조로 배치. 구체적 판매량/후기 수 추가 권장.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/594555584_892521383131373_1002418363025083671_n.jpg?_nc_cat=109&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=LJsuN_HZR1cQ7kNvwGsGvEB&amp;_nc_oc=Adn5Zbw3qHPL9_eLtXWAYYC3YnxOOHPqUkqVQJlpp-qPVXAVAfTXtHwlmu4ok_qCW-Q&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=vXMcOOhKQnt0VgcpQHMlXQ&amp;_nc_ss=8&amp;oh=00_AfyJQDx4usZBOjRMYxSzo0a3Bg5Tf75YRn0bg8yogipbsw&amp;oe=69BCBF42" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">different_meat</span>
+<div class="ad-domain"><a href="https://gogiet.com/product/6%EC%B0%A8-%EC%9E%AC%EC%9E%85%EA%B3%A0%EA%B3%A0%EA%B8%B0%EC%96%B4%ED%8A%B8-%EB%B0%94%EB%A1%9C%EB%A8%B9%EB%8A%94-%EC%8B%A4%EC%98%A8%EB%B3%B4%EA%B4%80-%EB%8F%BC%EC%A7%80%EA%B3%A0%EA%B8%B0-%EA%B0%84%ED%8E%B8%EC%8B%9D-%ED%97%AC%EC%8A%A4-%EB%8B%A8%EB%B0%B1%EC%A7%88%EC%8B%9D%EB%8B%A8/27/category/42/display/1/" target="_blank" rel="noopener">gogiet.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=1397043528800368" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">🔥 7차 재입고! 누적판매 30만 팩 돌파한 실온 단백질식단
+
+✔ 당류 0g 무설탕 레시피
+✔ 실온보관 OK 냉장고 자리 차지 없이 보관
+✔ 뜯자마자 바로 먹는 초간편 단백질 루틴
+✔ 1팩 단백질 24g 고단백 구성
+✔ 국내산 한돈 사용, 촉촉하고 부드러운 식감
+✔ 양념갈비 · 저크바베큐 · 매콤동파육 · 불맛제육 · 머스타드페퍼 5가지 맛 선택
+
+운동·다이어트·직장인 식단까지,
+하나로 간편하게 챙기는 단백질 한 끼🍽️💪</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:29%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:57%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:14%;background:var(--B)">B</div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 57%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">🔥 7차 재입고! 누적판매 30만 팩 돌파한 실온 단백질식단</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">🔥 7차 재입고! 누적판매 30만 팩 돌파한 실온 단백질식단</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">✔ 뜯자마자 바로 먹는 초간편 단백질 루틴</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/535380782_1810430716179508_2760922737966396886_n.jpg?_nc_cat=109&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=Cs7CrDHzv7wQ7kNvwHFxgL6&amp;_nc_oc=AdkTZSsV0nsmA0IWNfrchXdFQq8l5Equj-h8XrVS1hjHfk-uls35kp0Mse1joSwHp0Q&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=iH_KAHQQiA-dVQDlW_qZDA&amp;_nc_ss=8&amp;oh=00_AfzNKCb5C53Ev7XqS1KLQ7QGm9pG5Sob90zB53FvHxxo_A&amp;oe=69BCB486" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">이데아뉴트리션</span>
+<div class="ad-domain"><a href="https://idea-nutrition.com/product/%EC%9D%B4%EB%8D%B0%EC%95%84%EB%89%B4%ED%8A%B8%EB%A6%AC%EC%85%98-%EC%95%84%EC%9D%B4%EC%A6%88-%ED%94%84%EB%A1%9C%ED%8B%B4-%EA%B7%B8%EB%9E%98%EB%86%80%EB%9D%BC-200g-%ED%94%84%EB%A1%9C%ED%8B%B4-%EC%8B%9C%EB%A6%AC%EC%96%BC/27/category/42/display/1/" target="_blank" rel="noopener">idea-nutrition.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=1097627185312629" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">이건 살빠지는 초코탕 입니다!
+
+맛은 진득하고 달달한 초코 시리얼인데
+당류는 0g에 단백질도 20g이나 들어있고
+칼로리는 95kcal로 세계에서 가장 
+성분 좋은 시리얼 입니다.
+
+다이어트중인데 단 거 땡길때
+프로틴에 초코볼 넣어 먹어도 좋고
+그릭 요거트에 과일과 함께 넣어 먹어도
+매우 맛있다고 할 수 있습니다.
+
+제품에 대한 자세한 정보는 
+@idea_nutrition 에서 확인할 수 있습니다!
+
+#이데아뉴트리션 #아이즈프로틴시리얼 #아이즈프로틴그래놀라 #프로틴시리얼 #프로틴그래놀라 #아이즈프로틴초코볼 #프로틴초코볼 #아이즈프로틴바 #프로틴바</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:100%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+G(기능) 100% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">칼로리는 95kcal로 세계에서 가장</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">당류는 0g에 단백질도 20g이나 들어있고</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">프로틴에 초코볼 넣어 먹어도 좋고</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/540379069_1450182979646644_5833642393106513682_n.jpg?_nc_cat=111&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=h_kazlRg0xUQ7kNvwGB2ZuG&amp;_nc_oc=AdksjR-l_u--6bbSJEhk85buxhij2wkg-n95ZTFgWWDAZeS7wk_4HeRBqLskAszlEZc&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=FeqBo4xCwVMWSrZnX_XC8A&amp;_nc_ss=8&amp;oh=00_Afw45dxDWvnFw0Dy1WsQ0Nt5s_-WYFtEf7_Pq4QVoQGWwg&amp;oe=69BC9EA7" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">감탄수산</span>
+<div class="ad-domain"><a href="https://www.gamtanfood.com/Goods/Detail/SMA67211455" target="_blank" rel="noopener">gamtanfood.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=784568224084211" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">치킨값으로 배~터지게 홍게먹기🦀
+누적 1,000만뷰 찍은 홍게🦀 이유가 다 있습니다! 
+
+📌 홍게 최초🎉 [월화수목금토일] 주7일 감탄배송✨️
+📌 당일 조업된 홍게로 오늘주문 → 내일도착
+
+🔅모임 하실때 최!고! 좋습니다.
+🔅아이들에게 영양가도 너~무 좋고 
+🔅부모님들께 선물 보내기도 정말 최고입니다! 
+
+❌감탄홍게보다 품질이 좋은데 싸면 &#x27;최저가보장제&#x27;
+❌불만족시 100% 환불보장제
+
+갑각류는 직접 가셔서 드시면 가격도 너무
+부담스럽지만 감탄수산 연중 가격을 할인 할수 있는 이유는 바로 🎈직접유통🎈을 하고 있기 때문이에요~ 저희가 매일 배 12척으로 한번 조업을 나가면 3박 4일 어업하고 난후 산.지.직.송으로 보내드려서 정말 홍게가 정말! 좋습니다!!
+
+저희 감탄수산에서는 B급 원물은 쳐다도 안봅니다! 매일 고객님들께 보내드리는 홍게는 당일 입항한 홍게로 바로 보내드려요!
+🥇선도높은 홍게만 하나하나 골라내고 품질 정말 끔~찍하게 생각합니다!!
+
+* 홍게 특성상 마리마다 똑같은 중량이 될수 없기에 총 중량으로 보내드립니다!
+* 자숙 후 수분 감량이 30% 일어납니다!
+
+🔅홍게는 저열량 식품으로 다이어트🎀에도 짱! 다양한 아미노산과 칼슘, 무기질이 들어있어서 성장기🧸 아이들에게도 정말 효자 홍게 입니다!
+
+🍽 손질하시는 방법
+감탄수산에서 불편함 덜어드리기 위해 1차 선별 후 바로 암반수 끌어서 물로 행구고 자숙을 해서 보내드립니다! 그래서 바로 드시는게 가장 맛있습니다💯
+
+▪️ 따뜻하게 드시는 방법! 냄비 또는 찜기에 물을 먼저 팔팔 끓으신 후에 남은 열기가 남았을때 홍게 배가 하늘을 바라보게 5분정도 나두시면 좋습니다!
+
+⚠️ 구매인증 이벤트 ⚠️
+
+📌 구매 인증을 댓글에 남겨주시면
+매 월 3분을 추첨을 통해 자사몰 적립금 3만원을 드립니다
+
+#감탄수산 #감탄시그니처 #홍게는감탄 #홍게 #대게 #수산물</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:29%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:42%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:29%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 42%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">❌불만족시 100% 환불보장제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">* 자숙 후 수분 감량이 30% 일어납니다!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">🔅홍게는 저열량 식품으로 다이어트🎀에도 짱! 다양한 아미노산과 칼슘, 무기질이 들어있어서 성장기🧸 아이들에게</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">⚠️ 구매인증 이벤트 ⚠️</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">누적 1,000만뷰 찍은 홍게🦀 이유가 다 있습니다!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">❌불만족시 100% 환불보장제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">부담스럽지만 감탄수산 연중 가격을 할인 할수 있는 이유는 바로 🎈직접유통🎈을 하고 있기 때문이에요~ 저희가 </span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">❌감탄홍게보다 품질이 좋은데 싸면 &#x27;최저가보장제&#x27;</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">매 월 3분을 추첨을 통해 자사몰 적립금 3만원을 드립니다</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/541770247_4141647539383864_3165254731076944444_n.jpg?_nc_cat=111&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=i32j14RZ5jIQ7kNvwFl_NvZ&amp;_nc_oc=Adn3RAoMcyvv70mQC_xCTbMCpV5oaK-l5JhghmPZDpTe-ZnGT1HAQLAXIvV9UR1-hKY&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=4kJgGoWvey745YnIg97pFA&amp;_nc_ss=8&amp;oh=00_Afw5Drj29I2xa9-3elGLrnxq0mQESRokD7Vlk7vNEjyZJg&amp;oe=69BCB358" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">감탄수산</span>
+<div class="ad-domain"><a href="https://www.gamtanfood.com/Goods/Detail/SMA67211455" target="_blank" rel="noopener">gamtanfood.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=1330593262069769" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">치킨값으로 배~터지게 홍게먹기🦀
+누적 1,000만뷰 찍은 홍게🦀 이유가 다 있습니다! 
+
+📌 홍게 최초🎉 [월화수목금토일] 주7일 감탄배송✨️
+📌 당일 조업된 홍게로 오늘주문 → 내일도착
+📌 2025년 (자사몰기준 219,922건 돌파!)
+
+🔅모임 하실때 최!고! 좋습니다.
+🔅아이들에게 영양가도 너~무 좋고 
+🔅부모님들께 선물 보내기도 정말 최고입니다! 
+
+❌감탄홍게보다 품질이 좋은데 싸면 &#x27;최저가보장제&#x27;
+❌불만족시 100% 환불보장제
+
+갑각류는 직접 가셔서 드시면 가격도 너무
+부담스럽지만 감탄수산 연중 가격을 할인 할수 있는 이유는 바로 🎈직접유통🎈을 하고 있기 때문이에요~ 저희가 매일 배 12척으로 한번 조업을 나가면 3박 4일 어업하고 난후 산.지.직.송으로 보내드려서 정말 홍게가 정말! 좋습니다!!
+
+저희 감탄수산에서는 B급 원물은 쳐다도 안봅니다! 매일 고객님들께 보내드리는 홍게는 당일 입항한 홍게로 바로 보내드려요!
+🥇선도높은 홍게만 하나하나 골라내고 품질 정말 끔~찍하게 생각합니다!!
+
+* 홍게 특성상 마리마다 똑같은 중량이 될수 없기에 총 중량으로 보내드립니다!
+* 자숙 후 수분 감량이 30% 일어납니다!
+
+🔅홍게는 저열량 식품으로 다이어트🎀에도 짱! 다양한 아미노산과 칼슘, 무기질이 들어있어서 성장기🧸 아이들에게도 정말 효자 홍게 입니다!
+
+🍽 손질하시는 방법
+감탄수산에서 불편함 덜어드리기 위해 1차 선별 후 바로 암반수 끌어서 물로 행구고 자숙을 해서 보내드립니다! 그래서 바로 드시는게 가장 맛있습니다💯
+
+▪️ 따뜻하게 드시는 방법! 냄비 또는 찜기에 물을 먼저 팔팔 끓으신 후에 남은 열기가 남았을때 홍게 배가 하늘을 바라보게 5분정도 나두시면 좋습니다!
+
+⚠️ 구매인증 이벤트 ⚠️
+
+📌 구매 인증을 댓글에 남겨주시면
+매 월 3분을 추첨을 통해 자사몰 적립금 3만원을 드립니다
+
+#감탄수산 #감탄시그니처 #홍게는감탄 #홍게 #대게 #수산물</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:29%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:42%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:29%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 42%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">❌불만족시 100% 환불보장제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">* 자숙 후 수분 감량이 30% 일어납니다!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">🔅홍게는 저열량 식품으로 다이어트🎀에도 짱! 다양한 아미노산과 칼슘, 무기질이 들어있어서 성장기🧸 아이들에게</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">⚠️ 구매인증 이벤트 ⚠️</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">누적 1,000만뷰 찍은 홍게🦀 이유가 다 있습니다!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">❌불만족시 100% 환불보장제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">부담스럽지만 감탄수산 연중 가격을 할인 할수 있는 이유는 바로 🎈직접유통🎈을 하고 있기 때문이에요~ 저희가 </span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">❌감탄홍게보다 품질이 좋은데 싸면 &#x27;최저가보장제&#x27;</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">매 월 3분을 추첨을 통해 자사몰 적립금 3만원을 드립니다</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/495502704_1379046879889415_7359166338190258661_n.jpg?_nc_cat=103&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=_-tYCyNFNykQ7kNvwG0lE2R&amp;_nc_oc=AdmI8keccNw3MTMHXta6RcW1dzU6jdK3lQlDVVzUQB29bchpsJYRmAY39CSyWmS3mnU&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=AuBgJJWUPW4pxUbj0P4iAg&amp;_nc_ss=8&amp;oh=00_AfwZP8yrINuRAnnnm5gjSn6oLuRMFc0ihVa3vlZjAFp7QA&amp;oe=69BCB2AE" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">굿무디</span>
+<div class="ad-domain"><a href="https://goodmoody.co.kr/product/180g-x-4%EA%B0%9C-%EC%95%84%EC%82%AC%EC%9D%B4%EB%B3%BC-4%EA%B0%9C-%EB%AC%B6%EC%9D%8C/11/category/1/display/2/" target="_blank" rel="noopener">goodmoody.co.kr</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=572318109219418" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">매장에서 먹으려면 최소 15분+ 웨이팅!? 😅
+힘들게 기다리실 필요 없어요!
+✅아사이 / 블루베리 / 복분자 / 망고 - 4가지 맛
+
+📌식사대용 / 다이어트 식단 / 건강식단 / 디저트
+💪1통 다 먹어도 고작, 101kcal
+💪포만감은 샐러드의 약 3배
+💪100% 천연재료
+💪스푼 + 그래놀라 까지 1set</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:100%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+G(기능) 100% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">💪1통 다 먹어도 고작, 101kcal</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">💪포만감은 샐러드의 약 3배</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">💪100% 천연재료</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/558914244_1950631382179268_3924500898618228623_n.jpg?_nc_cat=111&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=eE0a75Tr-AMQ7kNvwFIdOW4&amp;_nc_oc=AdkWtFGr0DiTtSeDLKTVzk_XzxWlIt5y9w0SzkchEtx_CeV9fuO8TMvMCOY4H6LURpE&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=FPJa0uEWgVO-p6cVdnxxTQ&amp;_nc_ss=8&amp;oh=00_Afw-Tig7EozTKBBPPwygwIfjCxmuSX_SKqQluNRa6gJUSg&amp;oe=69BC9778" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">맘껏푸드랩</span>
+<div class="ad-domain"><a href="https://mamkkut.com/product/%EC%8B%A0%EC%A0%9C%ED%92%88-%EC%B6%9C%EC%8B%9C-%EA%B8%B0%EB%85%90-%EA%B7%B8%EB%9E%98%EB%86%80%EB%9D%BC-21-%ED%95%9C%EC%A0%95%ED%8C%90%EB%A7%A4-%EC%9D%B4%EB%B2%A4%ED%8A%B844/506/category/400/display/1/" target="_blank" rel="noopener">mamkkut.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=2011437909618743" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">달콤하고 바삭한 저당 그래놀라로🩷
+
+✔️ 당류0.4g (1g 채 안돼..? 🤷🏻‍♀️)
+✔️프리미엄 견과류 6종 _ 오독오독 바삭함이 미쳐🥜
+✔️ 단백질 &amp; 풍부한 식이섬유로 포만감 up! 
+✔️시그니처, 커피번, 레몬진저, 다크카카오 4가지 맛
+✔️ 요거트, 아이스크림, 샐러드 토핑 해결 🍨
+
+다이어트 중 입터짐 방지용으로 딱!
+
+당 때문에 그래놀라 먹기 멈칫 했다면?  
+걱정없이 퍼먹을수있는 맘껏!그래놀라~
+
+지금 7일간 1+1+1 3봉 골라담을수있다고 하니까 
+놓치지마세요! 🩷</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:77%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:23%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+G(기능) 77% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">달콤하고 바삭한 저당 그래놀라로🩷</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">✔️ 단백질 &amp; 풍부한 식이섬유로 포만감 up!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">✔️프리미엄 견과류 6종 _ 오독오독 바삭함이 미쳐🥜</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">지금 7일간 1+1+1 3봉 골라담을수있다고 하니까</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/613604776_1537716344195195_4512844735823852778_n.jpg?_nc_cat=109&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=G3p9MKzo9P0Q7kNvwF_v716&amp;_nc_oc=AdlUPCNAXHSpU3apz48pbDiTgElCBBdmrkHtyvmdLcUW1sX9JVgigq8BhSelXi2PFAM&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=mKSVS85je2r7RD1EHuNC7w&amp;_nc_ss=8&amp;oh=00_Afxee-sLa7Q0sshjW_QRF_883wMTxmWn_YIADnw26cka3Q&amp;oe=69BC96EF" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">웃긴대학원</span>
+<div class="ad-domain"><a href="https://healthhelper.kr/product/detail.html?product_no=428" target="_blank" rel="noopener">healthhelper.kr</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=1768611551193132" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">다이어트 헛돈 쓰기 싫은 사람
+겨울엔 체지방 관리가 킥이에요</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:0%;background:var(--G)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:100%;background:var(--B)">B</div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--B)">B(상징)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+B(상징) 100% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">겨울엔 체지방 관리가 킥이에요</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/439906669_951746966493525_7487814419825846195_n.jpg?_nc_cat=110&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=bC6RRoI0BsgQ7kNvwGtgGD-&amp;_nc_oc=AdngNRCJJSYBMoOPkNWzw3C_xzPc_i4DDK1b_wIi6TSadPhKKkfq0_5ISEKdgRVV-yw&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=33L8qQzcGu7otb71kqJcZQ&amp;_nc_ss=8&amp;oh=00_AfwenGAmMdFeA7nrYLqySWVjtOzu0_oqmQodG2B8AajsVA&amp;oe=69BCC4BE" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">lohacell.diet</span>
+<div class="ad-domain"><a href="https://www.dr-lohacell.com/diet/capsule" target="_blank" rel="noopener">dr-lohacell.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=514936187751668" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">비대면 처방 다이어트 캡슐한약
+로하셀 뺄타임으로 시작하세요💕</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:0%;background:var(--G)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:100%;background:var(--B)">B</div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--B)">B(상징)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+B(상징) 100% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/615864820_889576053448925_2220772116311338590_n.jpg?_nc_cat=105&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=L7VDekAqC74Q7kNvwFVloah&amp;_nc_oc=AdmV9TMCmdhD4EK0dG4zoblomyu_jqw4Nh_lrJIgRqnQAWH1FiLQuNxeyY3qAVrfve4&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=iH_KAHQQiA-dVQDlW_qZDA&amp;_nc_ss=8&amp;oh=00_AfzyEhYynMe_JUJOIldylJ-nd0Z6AuIfWpGeyyPmrfsyTA&amp;oe=69BCB627" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">다신샵&amp;다이어트신 - 다이어트 맛있게 관리하자</span>
+<div class="ad-domain"><a href="https://dshop.dietshin.com/daad.asp?JP=F5&amp;g=14613&amp;utm_source=facebook&amp;utm_medium=sponserad&amp;utm_campaign=SNS_sponserad&amp;utm_content=tender_260119_3" target="_blank" rel="noopener">dshop.dietshin.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=3077529189106448" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">지금까지 닭가슴살만 먹고살았던 게
+😭후회될 정도로 촉촉하고 야들야들한 오븐구이 닭안심살!
+🔥지금 사야지 가장 싸다! 쟁여놓을 사람 얼른 ㄱㄱ🏃‍♀️
+
+✔ 90kcal, 최대 단백질 24g! 고단백 저지방 식단
+✔ 신선한 국내산 닭안심살 냉장육 사용
+✔ 스팀 오븐구이 방식으로 제조
+✔ 먹기 편한 한 입 크기</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:100%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+G(기능) 100% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">✔ 90kcal, 최대 단백질 24g! 고단백 저지방 식단</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/594922355_2327949030976038_1790967230167553757_n.jpg?_nc_cat=107&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=KdrYAlTlux4Q7kNvwFqXEFZ&amp;_nc_oc=Adk-_P--IQyYBZ31rJhLLlcGdnyUg_XeQkt2SH7XQalkh7g7y3dPC4Y5MnbHYMYJ8vA&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=AuBgJJWUPW4pxUbj0P4iAg&amp;_nc_ss=8&amp;oh=00_AfxrDgeJeDGJLreL7XmN4m0IYv5DRt21NRl8lCDwRGa1cg&amp;oe=69BCBA33" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">칼로볼</span>
+<div class="ad-domain"><a href="https://naturegreenlife.co.kr/surl/P/9" target="_blank" rel="noopener">naturegreenlife.co.kr</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=1194881349248823" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">올해 단 7일, 칼로볼을 가장 잘 살 수 있는 순간.✨
+전자레인지 12분이면 완성되는 저당·저칼로리 밥.
+다이어트 중에도 ‘진짜 밥’ 포기하지 마세요.
+지금만 특별가로 준비했어요.</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:75%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:25%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+G(기능) 75% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">전자레인지 12분이면 완성되는 저당·저칼로리 밥.</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">올해 단 7일, 칼로볼을 가장 잘 살 수 있는 순간.✨</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<div class="ad-img-fallback"><span>DCO/캐러셀</span></div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">Beaund_official</span>
+<div class="ad-domain"><a href="https://beaund.com/product/detail.html?product_no=75&amp;cate_no=57&amp;display_group=1&amp;cafe_mkt=ue_FB_PA_SLEN_008&amp;utm_source=fb[%E2%80%A6]&amp;utm_campaign=slen&amp;utm_content=fbigpa_slen_008" target="_blank" rel="noopener">beaund.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=2072689090150176" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">[슬렌웨이 X 몽냥툰] #광고 
+임신 전보다 3,4kg정도 덜 나갈정도로 식단 &amp; 운동하며 다이어트 했는데 출산이 확실히 몸에 부담을 주긴 하는지…😢
+뱃살이랑 쳐짐은 그대로 굳어져서 돌아오질 않더라고요.
+(난 안그럴줄 알았었죠…🥺)
+
+백날 운동해도 돌아오지 않는 살쳐짐에 좌절하던 차, 요즘 저는 뷰티기기의 도움을 받고 있어요!
+EMS 디바이스 ‘슬렌웨이’!
+
+연예인 0000님이 출산하고 뱃살 뺏다고 소문나서 품절된 대란템이라더니 사용도 간편하고 자극도 잘오고 잠깐 집안일 하면서 착용했다 벗으면 순간 라인이 확 붙은게 보이더라고요.
+다른 기기들은 따뜻하기만 하다는데 슬렌웨이는 근적외선이 피하 지방층까지 침투해 자극 준다니 효과는 확실해 보이죠?✨
+
+나 인스타 광고때문에 뱃살까지 까긴 첨…🤭
+그만큼 자신있는 후기예요!
+
+@beaund_korea 
+
+#뷰엔디 #슬렌웨이 #ems #ems관리 #다이어트성공 #다이어트 #몽냥툰</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:18%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:64%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:0%;background:var(--N)"></div>
+<div class="gsnb-seg" style="width:18%;background:var(--B)">B</div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 64%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">다른 기기들은 따뜻하기만 하다는데 슬렌웨이는 근적외선이 피하 지방층까지 침투해 자극 준다니 효과는 확실해 보</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">EMS 디바이스 ‘슬렌웨이’!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">그만큼 자신있는 후기예요!</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">연예인 0000님이 출산하고 뱃살 뺏다고 소문나서 품절된 대란템이라더니 사용도 간편하고 자극도 잘오고 잠깐 </span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">연예인 0000님이 출산하고 뱃살 뺏다고 소문나서 품절된 대란템이라더니 사용도 간편하고 자극도 잘오고 잠깐 </span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">백날 운동해도 돌아오지 않는 살쳐짐에 좌절하던 차, 요즘 저는 뷰티기기의 도움을 받고 있어요!</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<div class="ad-img-fallback"><span>DCO/캐러셀</span></div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">인아웃 - 칼로리 계산 &amp; 다이어트 기록</span>
+<div class="ad-domain"><a href="http://play.google.com/store/apps/details?id=com.taejinketo.inout_webview" target="_blank" rel="noopener">play.google.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=1205530801206292" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">다이어트 중에 몸무게랑 칼로리 보고 지칠 때 있잖아요🥲
+그럴 땐 귀여운 거 보고 마음부터 풀어요❄️
+
+의욕 감소하기 쉬운 겨울엔
+귀여운 테마로 힐링하면서 가볍게 기록해보세요🐰
+
+💌 AI 기능 무료 체험 EVENT 진행중
+✨음식 사진 업로드하면? 칼로리 자동 기록
+✨식단 기록하면? 목표 체중에 맞춤화 된 피드백</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:25%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:25%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:50%;background:var(--B)">B</div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--B)">B(상징)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+B(상징) 50% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">다이어트 중에 몸무게랑 칼로리 보고 지칠 때 있잖아요🥲</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">💌 AI 기능 무료 체험 EVENT 진행중</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">귀여운 테마로 힐링하면서 가볍게 기록해보세요🐰</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">의욕 감소하기 쉬운 겨울엔</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">그럴 땐 귀여운 거 보고 마음부터 풀어요❄️</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<div class="ad-img-fallback"><span>DCO/캐러셀</span></div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">인아웃 - 칼로리 계산 &amp; 다이어트 기록</span>
+<div class="ad-domain"><a href="http://itunes.apple.com/app/id1599210729" target="_blank" rel="noopener">itunes.apple.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=1633382321355817" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">다이어트 중에 몸무게랑 칼로리 보고 지칠 때 있잖아요🥲
+그럴 땐 귀여운 거 보고 마음부터 풀어요❄️
+
+의욕 감소하기 쉬운 겨울엔
+귀여운 테마로 힐링하면서 가볍게 기록해보세요🐰
+
+💌 AI 기능 무료 체험 EVENT 진행중
+✨음식 사진 업로드하면? 칼로리 자동 기록
+✨식단 기록하면? 목표 체중에 맞춤화 된 피드백</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:25%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:25%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:50%;background:var(--B)">B</div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--B)">B(상징)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+B(상징) 50% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">다이어트 중에 몸무게랑 칼로리 보고 지칠 때 있잖아요🥲</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">💌 AI 기능 무료 체험 EVENT 진행중</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">귀여운 테마로 힐링하면서 가볍게 기록해보세요🐰</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">의욕 감소하기 쉬운 겨울엔</span></div>
+<div class="evidence-item"><span class="ev-tag tag-b">B</span><span class="ev-quote">그럴 땐 귀여운 거 보고 마음부터 풀어요❄️</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card match">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<div class="ad-img-fallback"><span>DCO/캐러셀</span></div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">감탄수산</span>
+<div class="ad-domain"><a href="https://www.gamtanfood.com/Goods/Detail/SMA67211455" target="_blank" rel="noopener">gamtanfood.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-ok">&#10004;&#65039; 전략 부합</span>
+<a href="https://www.facebook.com/ads/library/?id=613317575135806" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">치킨 1마리 값으로 홍게 배 터지게 먹기 가능?
+👉 가능합니다. 단, 감탄수산 홍게일 때만.
+
+한 번 먹으면
+“아… 내가 지금까지 먹은 건 게가 아니었구나🫠”
+라는 말이 절로 나옵니다.
+
+📦 주 7일 감탄배송!
+🚢 오늘 조업 → 내일 도착!
+
+💥 이건 그냥 혜자급 조합 💥
+🍻 친구들 모임 때 테이블 위 주인공 예약
+👩‍👩‍👧 부모님께 보내면 “우리 아들/딸 효자네~”
+🧸 아이들은 단백질 폭탄 섭취 완료
+🎀 다이어트 중엔 죄책감 0 칼로리 수산 간식
+
+❌ “비린내나면 어쩌죠?” → 100% 환불
+❌ “더 싼데 있던데요?” → 최저가 보장
+❌ “살이 적으면요?” → 그런 건 감탄홍게 아님.
+
+매일 12척 배로 3박4일 조업 후
+당일 입항한 A급 홍게만 선별해서
+진짜 살~이 꽉 찬 놈들만 보냅니다.
+
+🦀 껍질 열자마자 홍게살 미친듯이 터져나오는 그 쾌감!
+이건 광고가 아니라 경험입니다.
+📣 지금 주문하면 내일 저녁에 홍게찜 바로 가능!
+(찜기 없어도 냄비에 5분이면 끝👌)
+
+🎁 구매 인증 남기면
+매달 3분께 자사몰 적립금 3만원 드립니다!
+
+#감탄수산 #감탄홍게 #홍게는감탄 #홍게폭탄 #치킨값홍게 #홍게맛집 #홍게중독</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:36%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:43%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:21%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-ok">
+<strong>&#10004;&#65039; 전략 부합</strong>
+S 신호가 43%로 dominant. 신뢰재에 적합한 전략 구성.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">🎀 다이어트 중엔 죄책감 0 칼로리 수산 간식</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">🧸 아이들은 단백질 폭탄 섭취 완료</span></div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">❌ “비린내나면 어쩌죠?” → 100% 환불</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">🎁 구매 인증 남기면</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">❌ “더 싼데 있던데요?” → 최저가 보장</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">❌ “비린내나면 어쩌죠?” → 100% 환불</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">❌ “더 싼데 있던데요?” → 최저가 보장</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">매달 3분께 자사몰 적립금 3만원 드립니다!</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+현재 전략이 정석에 부합. G 신호를 보조적으로 강화하면 더욱 완성도 높은 카피 가능.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card mismatch">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/585898296_847057517874123_140361095788616768_n.jpg?_nc_cat=104&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=IjIPgXJSV_0Q7kNvwHSuxO7&amp;_nc_oc=Adn_N9V3vUqP3OIXSPRwWJgDWMxJ1lflvhtomK62_JlEJLzJhESowjfZhsk3EJXMSkU&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=OtuGNvyup3AlfvjiO-ezeQ&amp;_nc_ss=8&amp;oh=00_AfwSXeufotURO1DNvsRH4z17a9zG8OErK6LkmxroPx7xFw&amp;oe=69BCB046" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">다신샵&amp;다이어트신 - 다이어트 맛있게 관리하자</span>
+<div class="ad-domain"><a href="https://dshop.dietshin.com/daad.asp?JP=F2&amp;g=14342&amp;utm_source=facebook&amp;utm_medium=sponserad&amp;utm_campaign=SNS_sponserad&amp;utm_content=protein_shake5_250707" target="_blank" rel="noopener">dshop.dietshin.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-fail">&#10060; 전략 미스매치</span>
+<a href="https://www.facebook.com/ads/library/?id=1522339585553718" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">이거 아직도 안먹어본사람👋!?
+스위치 켜기 필수템🧃
+
+질리지 않고 먹을 수 있는
+K-입맛 맞춤 단백질 쉐이크✨
+
+🚚지금사면 무료배송🚚</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:50%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:0%;background:var(--S)"></div>
+<div class="gsnb-seg" style="width:50%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--G)">G(기능)</strong></div>
+</div>
+<div class="judgment j-fail">
+<strong>&#10060; 전략 미스매치</strong>
+G(기능) 50% 중심. S 신호가 전혀 없어 신뢰재 전략에 부적합.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">K-입맛 맞춤 단백질 쉐이크✨</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">없음 &larr; 핵심 문제</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">🚚지금사면 무료배송🚚</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+판매량, 후기 수, 전문가 인증 등 S 신호를 최우선으로 추가. &#x27;누적 N만 개 판매&#x27; 등 구체적 수치가 핵심.
+</div>
+</div>
+</div>
+</div>
+<div class="ad-card partial">
+<div class="ad-card-inner">
+<div class="ad-img-wrap">
+<img src="https://scontent-icn2-1.xx.fbcdn.net/v/t39.35426-6/581962144_877178691655680_7493849843820841030_n.jpg?_nc_cat=105&amp;ccb=1-7&amp;_nc_sid=c53f8f&amp;_nc_ohc=RTHIdS_jXTgQ7kNvwGzr-tN&amp;_nc_oc=AdnJWUYlRixQIV6Mns9VqV8r0htt81RlY5H1ccyjZgcT-9WnmumNAZoaNIYJmIc6VBY&amp;_nc_zt=14&amp;_nc_ht=scontent-icn2-1.xx&amp;_nc_gid=5wXemzV1-_QQTTBjxFLjNw&amp;_nc_ss=8&amp;oh=00_AfzHyHldFrwLxn5eJVaBzg4P8hHavMXFpJSrO_i4LTFWRQ&amp;oe=69BCB1AC" alt="광고 이미지" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+<div class="ad-img-fallback" style="display:none"><span>이미지<br>로딩 실패</span></div>
+<div class="play-overlay">&#9654;</div>
+</div>
+<div class="ad-content">
+<div class="ad-header">
+<div class="ad-header-left">
+<span class="ad-name">올록담</span>
+<div class="ad-domain"><a href="https://ollocdam.com/product/detail.html?product_no=44&amp;utm_source=meta&amp;utm_medium=paid_social&amp;utm_campaign=4ASC&amp;utm_content=11S15&amp;ad_code=4ASC_11S15" target="_blank" rel="noopener">ollocdam.com</a></div>
+</div>
+<div class="ad-header-right">
+<span class="ad-badge badge-warn">&#9888;&#65039; 부분 이탈</span>
+<a href="https://www.facebook.com/ads/library/?id=2354548678307020" target="_blank" rel="noopener" class="ad-lib-link" title="Meta Ad Library에서 보기">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+Ad Library
+</a>
+</div>
+</div>
+<details><summary>광고 카피 전문 보기</summary>
+<div class="copy-text">#광고 #댓글이벤트 #팔로워이벤트 
+
+요즘 대세인 일론머스크 다이어트, 
+올리브오일로 똑같은 효과 내는 법⭐️⭐️
+
+올록담 올리브3로
+저도 요즘 꾸준히 실천 중이에요 🌿
+자세한 방법은 영상 참고해보세요 :)
+
+그리고!
+이번 영상 보시는 분들께 작은 이벤트 준비했어요💛
+
+🫒 올록담 x 현지 팔로워 이벤트🫒
+1. 본게시글 좋아요 + 댓글로 “올리브3” 적기 (스토리 공유 시 당첨확률 up!) 
+2. @_hyunzii ,@ollocdam_official 팔로우
+
+🎁 참여하신 분들 중 총 5명을 선정해 올리브3 1박스(56,400원)**을 선물로 보내드려요! 🎁
+(~11/21 당첨자 발표📢) 
+
+ #올리브3 #올록담 #올리브유 #올리브오일 #올리브유추천 #올리브오일추천 #공복올리 브오일 #공복올리브유 #저속노화 #저속노화식단</div>
+</details>
+<div class="gsnb-bar-wrap">
+<div class="gsnb-bar-label">GSNB 방향</div>
+<div class="gsnb-bar">
+<div class="gsnb-seg" style="width:33%;background:var(--G)">G</div>
+<div class="gsnb-seg" style="width:34%;background:var(--S)">S</div>
+<div class="gsnb-seg" style="width:33%;background:var(--N)">N</div>
+<div class="gsnb-seg" style="width:0%;background:var(--B)"></div>
+</div>
+<div class="gsnb-dominant">Dominant: <strong style="color:var(--S)">S(신뢰)</strong></div>
+</div>
+<div class="judgment j-warn">
+<strong>&#9888;&#65039; 부분 이탈</strong>
+S(신뢰) 34% 중심이나, S 신호(34%)도 존재. S를 주력으로 격상 필요.
+</div>
+<div class="evidence">
+<div class="evidence-title">근거 인용</div>
+<div class="evidence-item"><span class="ev-tag tag-g">G</span><span class="ev-quote">#올리브3 #올록담 #올리브유 #올리브오일 #올리브유추천 #올리브오일추천 #공복올리 브오일 #공복올리브유 #</span></div>
+<div class="evidence-item"><span class="ev-tag tag-s">S</span><span class="ev-quote">#올리브3 #올록담 #올리브유 #올리브오일 #올리브유추천 #올리브오일추천 #공복올리 브오일 #공복올리브유 #</span></div>
+<div class="evidence-item"><span class="ev-tag tag-n">N</span><span class="ev-quote">#광고 #댓글이벤트 #팔로워이벤트</span></div>
+
+</div>
+<div class="improve">
+<strong>개선 방향</strong><br>
+S 신호를 헤드라인으로 격상하고, S(신뢰) 요소는 하단 보조로 배치. 구체적 판매량/후기 수 추가 권장.
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Large raw data (re-crawlable)
+*_all.json
+*_normalized.json
+meta_ads_full.json
+ads_extracted.json
+img_download_list.json
+
+# Downloaded ad images (re-downloadable)
+meta-images/
+
+# Screenshots (documentation only)
+*.png
+
+# Filter outputs (regeneratable from raw data)
+filtered*/filtered_*.json
+filtered*/filter_report.txt
+filtered*/media_map.json
+
+# Old reports (keep only latest positioning report)
+filtered*/gsnb_analysis_report.html
+filtered*/gsnb_detailed_report.html
+filtered*/gsnb_report.png
